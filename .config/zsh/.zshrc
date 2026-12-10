@@ -113,10 +113,13 @@ alias f="fff"
 alias cat="bat"
 alias l="ls -lh --color=auto --group-directories-first"
 alias ls="ls -h --color=auto --group-directories-first"
-alias la="ls -lah --color=auto --group-directories-first \
-					&& echo '-----------------------------' \
-					&& printf '%s 	files' '$(ls -1A | wc -l)' 	\
-					&& printf '\n%s 	files recursively\n' '$(find . -type f | wc -l)'"
+#alias ls="ls -lah --color=auto --group-directories-first \
+#					&& echo '-----------------------------' \
+#					&& printf '%s 	files' '$(ls -1A | wc -l)' 	\
+#					&& printf '\n%s 	files recursively\n' '$(find . -type f | wc -l)'"
+alias la="ls -lah --color=auto --group-directories-first"
+alias cw="ls -1|wc -l"
+alias cwr="find -type f|wc -l"
 alias diff='diff --color=auto'
 alias grep="grep --color=auto"
 alias fi="find . -iname"
