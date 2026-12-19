@@ -38,19 +38,27 @@ hl.monitor({
 })
 
 hl.monitor({
-    output = "DP-3",
+    output = "DP-1",
     mode = "1920x1080",
     position = "1920x0",
     scale = 1,
 })
 
+
 hl.workspace_rule({
-    workspace = "3",
-   monitor = "DP-3",
+    workspace = "1",
+   monitor = "DP-2",
 })
 
 hl.workspace_rule({
-    workspace = "10",
+   workspace = "3",
+   monitor = "DP-1",
+	 default = true,
+
+})
+
+hl.workspace_rule({
+   workspace = "10",
    monitor = "DP-2",
 })
 
@@ -74,10 +82,18 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("bash ~/dotfiles/.config/scripts/random_wallpaper.sh")
     hl.exec_cmd("onedrive --monitor")
     hl.exec_cmd(browser)
+		--hl.exec_cmd("sleep 1; hyprctl dispatch focuswindow class:zen")
 		hl.exec_cmd(terminal)
 		--hl.exec_cmd(terminal .. " bat ~/OneDrive/Obsidian/_NewNotes/_ToDo.md")
 		hl.exec_cmd(terminal .. " --class todo-notes nvim ~/OneDrive/Obsidian/Alpha/_NewNotes/_ToDo.md")
 		hl.exec_cmd("sleep 7; hyprctl dispatch focuswindow class:todo-notes")
+	  --hl.exec_cmd([[
+    --sleep 7
+    --hyprctl dispatch focusmonitor DP-1
+    --hyprctl dispatch workspace 3
+    --hyprctl dispatch focusmonitor DP-2
+    --hyprctl dispatch focuswindow class:todo-notes
+		--]])
 end)
 
 

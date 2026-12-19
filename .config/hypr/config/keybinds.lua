@@ -27,6 +27,13 @@ hl.bind(
 )
 
 hl.bind(
+    main_mod .. " + T",
+-- This --class forces a new class name for the window rule to target. 
+-- Otherwise, since it's a TUI it opens in a terminal which inherits the terminal default class name.
+		hl.dsp.exec_cmd("kitty --class 'todo-notes' nvim ~/OneDrive/Obsidian/Alpha/_NewNotes/_ToDo.md")
+)
+
+hl.bind(
     main_mod .. " + O",
     hl.dsp.exec_cmd("obsidian")
 )
@@ -99,7 +106,7 @@ local function move_window_to_other_monitor()
 
     if monitor.name == "DP-2" then
         hl.dispatch(hl.dsp.window.move({ monitor = "r" }))
-    elseif monitor.name == "DP-3" then
+    elseif monitor.name == "DP-1" then
         hl.dispatch(hl.dsp.window.move({ monitor = "l" }))
     end
 end
@@ -123,7 +130,7 @@ local function move_workspace_to_other_monitor()
         hl.dispatch(
             hl.dsp.workspace.move({ monitor = "r" })
         )
-    elseif monitor.name == "DP-3" then
+    elseif monitor.name == "DP-1" then
         hl.dispatch(
             hl.dsp.workspace.move({ monitor = "l" })
         )

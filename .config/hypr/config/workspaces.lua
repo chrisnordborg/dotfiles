@@ -13,6 +13,13 @@ hl.window_rule({
     workspace = "1",
 })
 
+hl.window_rule({
+    name = "todo-notes",
+    match = {
+        class = "todo-notes",
+    },
+    workspace = "1",
+})
 
 hl.window_rule({
 	name = "yazi-on-ws2",
