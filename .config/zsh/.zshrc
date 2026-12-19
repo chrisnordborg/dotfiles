@@ -123,7 +123,7 @@ PROMPT="${NEWLINE} %k%F{#058c4b}%B %~ %K%F{#058c4b}❯ %k%f%b"
 
 # RIGHT-SIDE PROMPT 
 #     Military time
-RPROMPT='%F{yellow}%T%f'
+#RPROMPT='%F{yellow}%T%f'
 
 # MULTILINE PROMPT 
 PROMPT2='%F{8}... %f'
