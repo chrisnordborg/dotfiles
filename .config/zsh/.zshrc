@@ -70,22 +70,71 @@ bindkey '\e[3~' delete-char
 ## Run fastfetch as welcome message
 #fastfetch
 
-# Set up prompt
+###################################
+####### Setting up prompt  ########
+###################################
+# 1. echo / print / startup commands: Display information once when a new terminal session starts.
+# 2. PROMPT (PS1): Defines what appears before every command you enter.
+# 3. RPROMPT: Defines what appears on the right-hand side of every command line
+# 4. PROMPT2: When ZSH expects you to continue entering a command, for example when you forget to close a quotation mark.
 # fallback prompt is 'hostname%' in case of something wrong with the statement below.
-NEWLINE=$'\n'
-#                     |-background font------ time ------- |-background---font--------- user ----| directory | >
-# PROMPT="${NEWLINE}%K{#2E3440}%F{#E5E9F0}$(date +%_I:%M%P) %K{#3b4252}%F{#ECEFF4} %n %K{#4c566a} %~ %f%k ❯ "
-	PROMPT="${NEWLINE} %k%F{#058c4b} %~ %K%F{#058c4b}❯ %k%f"
-# PROMPT="${NEWLINE}%K{$COL0}%F{$COL1}$(date +%_I:%M%P) %K{$COL0}%F{$COL2} %n %K{$COL3} %~ %f%k ❯ " # pywal colors, from postrun script
-echo -e "${NEWLINE}\033[48;2;46;52;64;38;2;216;222;233m $0 \033[0m\033[48;2;59;66;82;38;2;216;222;233m $(uptime -p | cut -c 4-) \033[0m\033[48;2;76;86;106;38;2;216;222;233m $(uname -r) \033[0m"
 
+### Sequence	Description	Example
+# %~	Working directory, with home abbreviated	~/dotfiles
+# %/	Full absolute working directory	/home/user/dotfiles
+# %c or %.	Current directory name only	.config
+# %C	Current directory name, without home abbreviation	dotfiles
+# %n	Username	chris
+# %m	Short hostname	desktop
+# %M	Full hostname	desktop.local
+# %h	Current history event number	125
+# %?	Exit status of previous command	0
+# %#	# for root, % otherwise	%
+# %!	History event number	125
+# %j	Number of active jobs	0
+# %t	Current time (12-hour)	4:30PM
+# %T	Current time (24-hour)	16:30
+# %D	Current date (YY-MM-DD)	26-12-19
+
+### Colours and formatting
+# Zsh has built-in formatting escapes:
+# Sequence	Effect
+# %F{red}	Set foreground colour
+# %K{blue}	Set background colour
+# %f	Reset foreground colour
+# %k	Reset background colour
+# %B	Bold on
+# %b	Bold off
+# %U	Underline on
+# %u	Underline off
+# %S	Standout on
+# %s	Standout off
+
+NEWLINE=$'\n'
+#     Shell | Uptime | OS version
+#echo -e "${NEWLINE}\033[48;2;46;52;64;38;2;216;222;233m $0 \033[0m\033[48;2;59;66;82;38;2;216;222;233m $(uptime -p | cut -c 4-) \033[0m\033[48;2;76;86;106;38;2;216;222;233m $(uname -r) \033[0m"
+
+# PRIMARY PROMPT 
+#     pwd >
+PROMPT="${NEWLINE} %k%F{#058c4b}%B %~ %K%F{#058c4b}❯ %k%f%b"
 #PS1='%F{blue}%B%~%b%f %F{green}❯%f '
-#precmd () { print -Pn "\e]2;%-3~\a"; }
+#     Time | user | pwd | >
+#PROMPT="${NEWLINE}%K{#2E3440}%F{#E5E9F0}$(date +%_I:%M%P) %K{#3b4252}%F{#ECEFF4} %n %K{#4c566a} %~ %f%k ❯ "
+
+# RIGHT-SIDE PROMPT 
+#     Military time
+RPROMPT='%F{yellow}%T%f'
+
+# MULTILINE PROMPT 
+PROMPT2='%F{8}... %f'
 
 # Save current directory on shell exit
 precmd() {
     echo "$PWD" > /tmp/last_terminal_dir
 }
+#precmd () { print -Pn "\e]2;%-3~\a"; }
+
+
 
 #####################
 #####   BIND   #####
