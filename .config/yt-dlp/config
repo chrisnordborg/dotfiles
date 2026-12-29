@@ -1,0 +1,15 @@
+# Video and audio
+-f bv*+ba/b
+
+# Subtitles
+--write-subs
+--write-auto-subs
+--sub-langs all
+--embed-subs
+
+# Metadata
+--embed-metadata
+
+# Output container
+--merge-output-format mkv
+--remux-video mkv

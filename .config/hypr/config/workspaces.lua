@@ -22,6 +22,14 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    name = "wishlist",
+    match = {
+        class = "wishlist",
+    },
+    workspace = "1",
+})
+
+hl.window_rule({
 	name = "yazi-on-ws2",
 	match = { class = "yazi" },
 	workspace = "2"

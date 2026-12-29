@@ -155,6 +155,9 @@ bindkey "^K" history-search-backward
 #####################
 #####  ALIASES  #####
 #####################
+#  AVOID ALIASES NAMED AFTER SHELL RESERVED WORDS (if, then, fi, for, while, ect)
+#  THEY CAN CAUSE DIFFICULT-TO-DIAGNOSE PARSING PROBLEMS
+# 
 alias po="poweroff"
 alias c="clear"
 alias v="nvim"
@@ -171,7 +174,7 @@ alias cw="ls -1|wc -l"
 alias cwr="find -type f|wc -l"
 alias diff='diff --color=auto'
 alias grep="grep --color=auto"
-alias fi="find . -iname"
+alias find="find . -iname"
 alias ip='ip -c=auto'
 alias shell="exec $SHELL -l"
 alias fk="sudo !!"
@@ -232,10 +235,106 @@ alias tytdl="python ~/git/yt-dlp/yt_dlp/__main__.py"
 alias tytdlv="python ~/git/yt-dlp/yt_dlp/__main__.py -f 399"
 alias tytdla="python ~/git/yt-dlp/yt_dlp/__main__.py -f 140"
 alias tytdlav="python ~/git/yt-dlp/yt_dlp/__main__.py -f 399+140"
+alias yt-dlpi="yt-dlp --ignore-config"
+yt-dlp-svt() {
+    if (( $# == 0 )); then
+        echo "Usage: yt-dlp-svt [LANG ...] URL"
+        return 1
+    fi
+
+    local url
+    local config="$HOME/.config/yt-dlp/svtplay.conf"
+    local metadata
+    local audio_formats
+    local lang_csv=""
+    local -a languages
+    local -a yt_args
+
+    # All arguments except the last are language codes.
+    if (( $# == 1 )); then
+        url="$1"
+    else
+        while (( $# > 1 )); do
+            if [[ ! "$1" =~ '^[a-zA-Z]{2,3}$' ]]; then
+                echo "Invalid language code: $1"
+                return 1
+            fi
+
+            languages+=("${1:l}")
+            shift
+        done
+
+        url="$1"
+        lang_csv="${(j:,:)languages}"
+    fi
+
+    metadata=$(yt-dlp --ignore-config -J "$url") || return 1
+
+    audio_formats=$(jq -r --arg langs "$lang_csv" '
+        def expand_lang:
+            if . == "en" or . == "eng" then ["en", "eng"]
+            elif . == "sv" or . == "swe" then ["sv", "swe"]
+            else [.]
+            end;
+
+        ($langs | if . == "" then [] else split(",") end) as $requested
+        | ($requested | map(expand_lang) | add // []) as $wanted
+
+        | [
+            .formats[]
+            | select(.vcodec == "none")
+            | select(.format_id | startswith("hls-cmaf-full-"))
+            | select(.format_id | test("-(AAC|AC-3)-[0-9]+-[0-9]+ch-"))
+            | {
+                id: .format_id,
+                lang: ((.language // "und") | ascii_downcase | split("-")[0]),
+                codec: (.format_id | capture("-(?<codec>AAC|AC-3)-").codec),
+                bitrate: (.format_id | capture("-(?<bitrate>[0-9]+)-[0-9]+ch-").bitrate | tonumber),
+                channels: (.format_id | capture("-[0-9]+-(?<channels>[0-9]+)ch-").channels)
+              } as $format
+            | select($wanted == [] or ($wanted | index($format.lang)))
+            | $format
+        ]
+        | group_by([.lang, .codec, .channels])
+        | map(max_by(.bitrate).id)
+        | join("+")
+    ' <<< "$metadata") || return 1
+
+    if [[ -z "$audio_formats" ]]; then
+        echo "No matching SVT Play audio formats found."
+        return 1
+    fi
+
+    echo "Selected audio formats:"
+    printf '%s\n' "$audio_formats" | tr '+' '\n'
+
+    yt_args=(
+        --ignore-config
+        --config-locations "$config"
+    )
+
+    # Override the config's --sub-langs all when languages are specified.
+    if [[ -n "$lang_csv" ]]; then
+        yt_args+=(--sub-langs "$lang_csv")
+        echo "Selected languages: $lang_csv"
+    else
+        echo "Selected languages: all"
+    fi
+
+    yt-dlp "${yt_args[@]}" \
+        -f "bv*+$audio_formats" \
+        "$url"
+}
+
 
 
 # Backup
-alias archupdate='sudo timeshift --snapshot-device /dev/sda1 --create --comments "pre-system-update" & sudo pacman -Syu'
+archupdate() {
+    sudo timeshift --snapshot-device /dev/sda1 --create --comments "pre-system-update" &&
+    sudo pacman -Syu
+}
+
+#alias archupdate='sudo timeshift --snapshot-device /dev/sda1 --create --comments "pre-system-update" & sudo pacman -Syu'
 alias cleanhdd="sudo ntfsfix /dev/sdb2"
 alias mnthdd="sudo mount -t ntfs3 -o force /dev/sdb2 /mnt/HDD_BACKUP"
 alias backupdot="bash ~/dotfiles/.config/scripts/backupdotfiles.sh"

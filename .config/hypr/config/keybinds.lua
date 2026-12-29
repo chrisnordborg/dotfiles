@@ -15,7 +15,7 @@ hl.bind(
 )
 
 hl.bind(
-    main_mod .. " + B",
+    main_mod .. " + T",
     hl.dsp.exec_cmd("zen-browser")
 )
 
@@ -31,6 +31,13 @@ hl.bind(
 -- This --class forces a new class name for the window rule to target. 
 -- Otherwise, since it's a TUI it opens in a terminal which inherits the terminal default class name.
 		hl.dsp.exec_cmd("kitty --class 'todo-notes' nvim ~/OneDrive/Obsidian/Alpha/_NewNotes/_ToDo.md")
+)
+
+	hl.bind(
+    main_mod .. "+ SHIFT + W",
+-- This --class forces a new class name for the window rule to target. 
+-- Otherwise, since it's a TUI it opens in a terminal which inherits the terminal default class name.
+		hl.dsp.exec_cmd("kitty --class 'wishlist' nvim ~/OneDrive/Obsidian/Alpha/_NewNotes/_Wishlist.md")
 )
 
 hl.bind(
@@ -420,7 +427,7 @@ hl.bind(
 )
 
 hl.bind(
-    main_mod .. " + SHIFT + W",
+    main_mod .. " + CTRL + W",
     hl.dsp.exec_cmd(
         "bash ~/dotfiles/.config/scripts/select_wallpaper.sh"
     )
@@ -545,6 +552,17 @@ hl.bind(
     main_mod .. " + SHIFT + P",
     hl.dsp.exec_cmd(
         "bash ~/.config/scripts/toolbar/pomodoro.sh tofi"
+    )
+)
+
+-----------------------------------------------------------
+-- SCRIPTS
+-----------------------------------------------------------
+
+hl.bind(
+    main_mod .. " + SHIFT + S",
+    hl.dsp.exec_cmd(
+        "bash ~/.config/scripts/find_downloaded_file.sh"
     )
 )
 
